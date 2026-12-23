@@ -1,0 +1,2 @@
+# RECEIPT READER
+This app will read the text/picture/pdf of receipts and grab the amount and other important information from the receipts. If amount is greater than 5000 then it requires a human approval to process bill
