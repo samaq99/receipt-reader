@@ -45,3 +45,23 @@ def test_database_refuses_a_negative_amount(db_url):
                 "INSERT INTO receipts (expense_category, receipt_date, amount, shop_name, status) "
                 "VALUES ('fuel', CURRENT_DATE, -500, 'PSO', 'saved')"
             )
+
+
+def test_only_a_waiting_receipt_can_be_decided(db_url):
+    repo = PostgresReceiptRepository(db_url)
+    receipt = Receipt(expense_category="fuel", receipt_date=date.today(), amount="6000", shop_name="PSO")
+    receipt_id = store_receipt(repo, receipt)
+
+    assert repo.update_status(receipt_id, "approved") is True
+    assert repo.update_status(receipt_id, "rejected") is False
+    assert repo.get_receipt(receipt_id)["status"] == "approved"
+
+
+def test_list_waiting_shows_only_waiting_receipts(db_url):
+    repo = PostgresReceiptRepository(db_url)
+    big = Receipt(expense_category="fuel", receipt_date=date.today(), amount="6000", shop_name="PSO")
+    small = Receipt(expense_category="fuel", receipt_date=date.today(), amount="100", shop_name="Shell")
+    big_id = store_receipt(repo, big)
+    store_receipt(repo, small)
+
+    assert [row["id"] for row in repo.list_waiting()] == [big_id]
