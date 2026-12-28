@@ -18,3 +18,12 @@ class Receipt(BaseModel):
         if value > date.today():
             raise ValueError("Future dates are not accepted")
         return value
+
+
+class ReceiptOut(BaseModel):
+    id: int
+    expense_category: str
+    receipt_date: date
+    amount: Decimal
+    shop_name: str
+    status: str
