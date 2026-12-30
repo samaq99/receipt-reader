@@ -20,3 +20,10 @@ class Settings(BaseSettings):
             f"postgresql://{self.postgres_user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
+
+
+class LLMSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8-sig", extra="ignore")
+
+    openrouter_api_key: SecretStr
+    openrouter_model: str = "nvidia/nemotron-3.5-lightning:free"

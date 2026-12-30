@@ -1,0 +1,15 @@
+from langchain_openai import ChatOpenAI
+
+from app.config import LLMSettings
+
+
+def get_llm() -> ChatOpenAI:
+    settings = LLMSettings()
+    return ChatOpenAI(
+        model=settings.openrouter_model,
+        api_key=settings.openrouter_api_key,
+        base_url="https://openrouter.ai/api/v1",
+        temperature=0,
+        timeout=30,
+        max_retries=2,
+    )
