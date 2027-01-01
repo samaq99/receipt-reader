@@ -1,4 +1,6 @@
 import json
+from app.llm import get_llm
+from app.services.reader import read_receipt
 
 
 def wrong_fields(expected: dict, actual: dict) ->list:
@@ -15,4 +17,15 @@ def load_cases() -> list:
         expenses = json.load(f)
     return expenses
 
-print(len(load_cases()))
+
+def run_evals() -> None:
+    llm = get_llm()
+    for case in load_cases():
+        receipt = read_receipt(llm, case["message"])
+        actual = receipt.model_dump(mode="json")
+        wrong = wrong_fields(case["expected"], actual)
+        print(case["id"], wrong)
+
+
+if __name__ == "__main__":
+    run_evals()
