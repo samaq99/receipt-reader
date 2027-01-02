@@ -11,6 +11,13 @@ def wrong_fields(expected: dict, actual: dict) ->list:
             mismatched.append(k)
     return mismatched
 
+def total_score(results: list, fields_per_case: int) -> float:
+    wrong = 0
+    for result in results:
+        wrong = wrong + len(result)
+    total = len(results) * fields_per_case
+    return (total - wrong) / total
+
 
 def load_cases() -> list:
     with open("evals/cases.json", "r") as f:
@@ -20,11 +27,14 @@ def load_cases() -> list:
 
 def run_evals() -> None:
     llm = get_llm()
+    results = []
     for case in load_cases():
         receipt = read_receipt(llm, case["message"])
         actual = receipt.model_dump(mode="json")
         wrong = wrong_fields(case["expected"], actual)
+        results.append(wrong)
         print(case["id"], wrong)
+    print("score:", total_score(results, 4))
 
 
 if __name__ == "__main__":
